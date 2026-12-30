@@ -13,19 +13,20 @@ var look_touch_id := -1
 var move_origin := Vector2.ZERO
 var move_vector := Vector2.ZERO
 var screen_size := Vector2.ZERO
-var look_delta := Vector2.ZERO
+var touch_mode := false
 
 func _ready() -> void:
     camera = get_node("Camera3D")
     screen_size = get_viewport().get_visible_rect().size
-    if not OS.has_feature("mobile"):
+    touch_mode = DisplayServer.is_touchscreen_available()
+    if not touch_mode:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         _look(event.relative)
     elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-        if not OS.has_feature("mobile"):
+        if not touch_mode:
             interact_requested.emit()
     elif event is InputEventKey and event.pressed:
         if event.keycode == KEY_E:
@@ -59,7 +60,7 @@ func _look(delta: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
     var input_vector := Vector2.ZERO
-    if OS.has_feature("mobile"):
+    if touch_mode:
         input_vector = move_vector
     else:
         input_vector = Vector2(
