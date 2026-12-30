@@ -17,7 +17,7 @@ func _ready() -> void:
     _update_ui()
 
 func _process(delta: float) -> void:
-    clock_minutes += int(delta * 2.0)
+    clock_minutes += delta * 2.0
     if clock_minutes >= 24 * 60:
         clock_minutes -= 24 * 60
     if time_label:
